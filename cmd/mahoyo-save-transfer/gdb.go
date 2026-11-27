@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	"github.com/pithos-day/mahoyo-save-transfer/internal/chs"
 	"github.com/pithos-day/mahoyo-save-transfer/internal/gdb"
@@ -63,27 +64,25 @@ func runGDBDump(args []string) error {
 }
 
 func runGDBBuild(args []string) error {
-	fs := newFlags("gdb-build", "-game <ゲームフォルダ> -savesys <savesys.dat> [-gdb 元の Witch.gdb] -o <出力> [-stop スクリプト テキスト番号]")
+	fs := newFlags("gdb-build", "-game <ゲームフォルダ> -savesys <savesys.dat> [-gdb 元の Witch.gdb] -o <出力> [-stop スクリプト:テキスト番号]")
 	game := fs.String("game", "", "Steam 版のインストール先（data01000.hfa などがあるフォルダ）")
 	savesys := fs.String("savesys", "", "ios-extract で取り出した savesys.dat")
 	base := fs.String("gdb", "", "元にする Witch.gdb（省略時は <ゲームフォルダ>/Witch.gdb）")
 	out := fs.String("o", "", "出力先")
-	stopScript := fs.String("stop", "", "途中まで読んだスクリプト (例 7_1)。次の引数にテキスト番号 (例 8656) を書く")
+	stopArg := fs.String("stop", "", "途中まで読んだスクリプトとテキスト番号 (例 7_1:8656)。その行の手前までを既読にする")
 	fs.Parse(args)
-	if *game == "" || *savesys == "" || *out == "" {
+	if *game == "" || *savesys == "" || *out == "" || fs.NArg() != 0 {
 		fs.Usage()
 		os.Exit(2)
 	}
 	var stop *gdb.Stop
-	if *stopScript != "" {
-		if fs.NArg() != 1 {
-			return errors.New("-stop の後にテキスト番号が必要")
+	if *stopArg != "" {
+		name, num, ok := strings.Cut(*stopArg, ":")
+		id, err := strconv.Atoi(num)
+		if !ok || err != nil {
+			return errors.New("-stop は <スクリプト>:<テキスト番号> の形で書く (例 7_1:8656)")
 		}
-		id, err := strconv.Atoi(fs.Arg(0))
-		if err != nil {
-			return fmt.Errorf("テキスト番号: %w", err)
-		}
-		stop = &gdb.Stop{Script: *stopScript, TextID: id}
+		stop = &gdb.Stop{Script: name, TextID: id}
 	}
 	if *base == "" {
 		*base = filepath.Join(*game, "Witch.gdb")
