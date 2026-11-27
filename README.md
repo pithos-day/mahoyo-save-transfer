@@ -1,5 +1,9 @@
 # mahoyo-save-transfer
 
+> [!NOTE]
+> 自分のセーブを移すために作った個人用のツールです。メンテナンスはしません。Issue や Pull Request にも基本的に対応しません。
+> 動作は 2026 年 11 月時点の Steam 版と iOS 版でだけ確かめています。ゲームのアップデートで形式が変わると、正しく動かなくなる可能性があります。
+
 iOS 版「魔法使いの夜」(com.aniplex.mahoyo) の進行状況を、Steam 版 (WITCH ON THE HOLY NIGHT) に移すための CLI です。
 
 移せるもの（Steam 版の `Witch.gdb` に書き込む）:
