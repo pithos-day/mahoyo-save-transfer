@@ -71,3 +71,11 @@ func TestEffects(t *testing.T) {
 		t.Errorf("Jumps = %v", j)
 	}
 }
+
+func TestNormalizeText(t *testing.T) {
+	pc := "　草十郎はむう、と眉間に<皺|しわ>を寄せる。"
+	ios := "　草十郎はむう、と眉間に<fzrubyC \"しわ\">皺</fzrubyC>を寄\nせる。"
+	if NormalizeText(pc) != NormalizeText(ios) {
+		t.Errorf("%q != %q", NormalizeText(pc), NormalizeText(ios))
+	}
+}

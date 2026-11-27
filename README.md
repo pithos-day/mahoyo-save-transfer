@@ -21,6 +21,12 @@ go install github.com/pithos-day/mahoyo-save-transfer/cmd/mahoyo-save-transfer@l
 
 ## 使い方
 
+以下では、ゲームフォルダを `GAME` に入れておきます。
+
+```sh
+GAME="$HOME/.steam/steam/steamapps/common/WITCH ON THE HOLY NIGHT"
+```
+
 ### 1. iOS のセーブを取り出す
 
 iPhone / iPad のバックアップから `AppDomain-com.aniplex.mahoyo` を取り出しておきます（`udat.bin` があるフォルダ）。
@@ -31,23 +37,28 @@ mahoyo-save-transfer ios-extract -o ios-saves <udat.bin があるフォルダ>
 
 `savesys.dat`（既読などのシステムデータ）と `save*.dat`（セーブスロット）が出てきます。
 
-途中まで読んだ章がある場合は、そのセーブの位置を確かめておきます。`kag_scenario` に、スクリプト名とテキスト番号 (`$NNNNNN` の `translateid`) が入っています。
+途中まで読んだ章がある場合は、いちばん進んだセーブスロットが PC 版のどのテキストに当たるかを調べます。
 
 ```sh
-mahoyo-save-transfer ios-dump ios-saves/save100000.dat
+mahoyo-save-transfer ios-where -game "$GAME" ios-saves/save*.dat
 ```
+
+```
+save00005.dat: 7_1 $008656  -stop 7_1:8656  　草十郎はむう、と眉間に<皺|しわ>を寄せる。
+```
+
+バックログの最後の本文を、PC 版の本文 (`script_text_ja.ctd`) と突き合わせています。
 
 ### 2. Witch.gdb を作る
 
 **作業前に、ゲームを終了し、ゲームフォルダの `Witch.gdb` と `UserData` をバックアップしてください。**
 
 ```sh
-GAME="$HOME/.steam/steam/steamapps/common/WITCH ON THE HOLY NIGHT"
-mahoyo-save-transfer gdb-build -game "$GAME" -savesys ios-saves/savesys.dat -o Witch.gdb -stop 7_1 8656
+mahoyo-save-transfer gdb-build -game "$GAME" -savesys ios-saves/savesys.dat -o Witch.gdb -stop 7_1:8656
 ```
 
 - 元にするのはゲームフォルダの今の `Witch.gdb` です（`-gdb` で変えられます）。iOS 側の状況を足すだけで、PC 側で進めた分は消しません。
-- `-stop <スクリプト> <テキスト番号>` は、途中まで読んだ章です。その行の手前までを既読にします。
+- `-stop <スクリプト>:<テキスト番号>` は、途中まで読んだ章です。その行の手前までを既読にします。`ios-where` が出した値をそのまま使えます。
 - 結果は `gdb-dump` で確かめられます。
 
 ### 3. ゲームに入れる
@@ -59,7 +70,8 @@ mahoyo-save-transfer gdb-build -game "$GAME" -savesys ios-saves/savesys.dat -o W
 | コマンド | 内容 |
 |---|---|
 | `ios-extract` | iOS の `udat*.bin` からセーブファイルを取り出す |
-| `ios-dump` | iOS のセーブファイルの項目を一覧する |
+| `ios-dump` | iOS のセーブファイルの項目を一覧する（`-full` で省略なし） |
+| `ios-where` | iOS のセーブスロットが PC 版のどのテキストに当たるかを調べる |
 | `gdb-build` | iOS の `savesys.dat` から進行状況を `Witch.gdb` に足す |
 | `gdb-dump` | `Witch.gdb` の中身（既読・フラグ・CG）を表示する |
 | `hfa` | ゲームのアーカイブ (`data*.hfa`) を一覧・展開する |

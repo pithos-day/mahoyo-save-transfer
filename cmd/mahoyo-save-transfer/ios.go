@@ -57,7 +57,8 @@ func runIOSExtract(args []string) error {
 }
 
 func runIOSDump(args []string) error {
-	fs := newFlags("ios-dump", "<セーブファイル>")
+	fs := newFlags("ios-dump", "[-full] <セーブファイル>")
+	full := fs.Bool("full", false, "文字列を省略せずに表示する（kag_scenario の JSON など）")
 	fs.Parse(args)
 	if fs.NArg() != 1 {
 		fs.Usage()
@@ -78,7 +79,7 @@ func runIOSDump(args []string) error {
 			v = fmt.Sprint(int64(binary.BigEndian.Uint64(r.Value)))
 		case r.Type == 2 && utf8.Valid(r.Value):
 			s := r.String()
-			if utf8.RuneCountInString(s) > 80 {
+			if !*full && utf8.RuneCountInString(s) > 80 {
 				s = string([]rune(s)[:80]) + "…"
 			}
 			v = fmt.Sprintf("%q", s)
